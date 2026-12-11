@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 6981995237118854963}
   - component: {fileID: 4136481242120936540}
   - component: {fileID: 2020817612585286825}
-  - component: {fileID: 4642894981580620353}
   - component: {fileID: 2540325333563306101}
   - component: {fileID: 1638216745902886508}
   - component: {fileID: 6594051666394423757}
@@ -113,27 +112,6 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!114 &4642894981580620353
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3517759851940902135}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: de415b9024344e7baf2c994b7b04b3ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  moveSpeed: 8
-  damage: 1
-  attackContactDistance: 2.7
-  fireEffectRoot: {fileID: 1590097173308404294}
-  fireDetectionRange: 3
-  explosionForce: 8
-  explosionUpwardForce: 3
-  xpPickupPrefab: {fileID: 1027498530292559228, guid: 26e5892e8b7a1da499d7f8abb6877715, type: 3}
-  xpSpawnHeight: 0.3
 --- !u!114 &2540325333563306101
 MonoBehaviour:
   m_ObjectHideFlags: 0

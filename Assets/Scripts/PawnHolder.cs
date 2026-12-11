@@ -136,7 +136,7 @@ public class PawnHolder : MonoBehaviour
 
     // Every piece of a side in the scene - the King never waits on a
     // holder.
-    private static List<IDeployablePiece> FindPieces(PawnCase.Side side)
+    public static List<IDeployablePiece> FindPieces(PawnCase.Side side)
     {
         List<IDeployablePiece> pieces = new();
 

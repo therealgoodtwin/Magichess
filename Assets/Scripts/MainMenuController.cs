@@ -56,6 +56,9 @@ public class MainMenuController : MonoBehaviour
 
     private State state = State.WaitingForClick;
 
+    // True once the Go button is gone and the camera has finished its glide.
+    public bool IsIntroDone => state == State.Done;
+
     private Vector3 pressStartPosition;
     private Vector3 pressDirection;
     private bool isPressingIn;

@@ -102,10 +102,10 @@ Material:
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
-    - _FresnelColor: {r: 0.191, g: 0.184, b: 1, a: 1}
-    - _HighColor: {r: 1, g: 1, b: 1, a: 1}
-    - _LowColor: {r: 0.153, g: 0.63235295, b: 1, a: 1}
+    - _FresnelColor: {r: 0.38236624, g: 1, b: 0.18431371, a: 1}
+    - _HighColor: {r: 1, g: 0.9590338, b: 0.0141509175, a: 1}
+    - _LowColor: {r: 0.23343208, g: 0.8773585, b: 0, a: 1}
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
-    - _RimColor: {r: 1, g: 1, b: 1, a: 1}
+    - _RimColor: {r: 0.35181218, g: 0.7924528, b: 0.30277678, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

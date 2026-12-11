@@ -39,9 +39,51 @@ public class InitiativeTurnManager : MonoBehaviour
 
     public static bool IsRunning => instance != null;
 
+    /// <summary>Raised at the start of every round, with the round's turn order.</summary>
+    public static event System.Action<List<MonoBehaviour>> RoundStarted;
+
+    /// <summary>Raised once a piece has finished its turn and everything has settled.</summary>
+    public static event System.Action<MonoBehaviour> TurnEnded;
+
+    // Every piece in play, in the order they act each round (the first acts
+    // first). Empty if there's no Initiative Turn Manager in the scene.
+    public static List<MonoBehaviour> GetTurnOrder()
+    {
+        List<MonoBehaviour> pieces = new();
+
+        if (instance == null)
+        {
+            return pieces;
+        }
+
+        List<Entry> order = instance.CollectPieces();
+        order.Sort(CompareTurnOrder);
+
+        foreach (Entry entry in order)
+        {
+            pieces.Add(entry.Piece);
+        }
+
+        return pieces;
+    }
+
     // The player piece whose turn it is, or null while an enemy pawn's turn
     // is playing out (or between turns).
     public static ISelectablePiece ActivePlayerPiece { get; private set; }
+
+    // The player piece that has used its turn up without moving (see
+    // FinishPlayerTurn).
+    private static ISelectablePiece finishedPiece;
+
+    // Ends a player piece's turn for something other than a move, such as
+    // casting a spell. Ignored unless it's that piece's turn.
+    public static void FinishPlayerTurn(ISelectablePiece piece)
+    {
+        if (piece != null && piece == ActivePlayerPiece)
+        {
+            finishedPiece = piece;
+        }
+    }
 
     private struct Entry
     {
@@ -62,6 +104,9 @@ public class InitiativeTurnManager : MonoBehaviour
     {
         instance = null;
         ActivePlayerPiece = null;
+        finishedPiece = null;
+        RoundStarted = null;
+        TurnEnded = null;
     }
 
     private void Awake()
@@ -130,6 +175,8 @@ public class InitiativeTurnManager : MonoBehaviour
                 LogOrder(order);
             }
 
+            RoundStarted?.Invoke(order.ConvertAll(entry => entry.Piece));
+
             for (int i = 0; i < order.Count; i++)
             {
                 Entry entry = order[i];
@@ -151,6 +198,11 @@ public class InitiativeTurnManager : MonoBehaviour
                 {
                     yield return EnemyTurn((EnemyPawnController)entry.Piece);
                 }
+
+                // Its card in the Initiative bar goes to the back once the
+                // piece has finished moving.
+                yield return WaitUntilSettled();
+                TurnEnded?.Invoke(entry.Piece);
             }
 
             yield return WaitUntilSettled();
@@ -203,16 +255,19 @@ public class InitiativeTurnManager : MonoBehaviour
 
     private IEnumerator PlayerTurn(ISelectablePiece piece)
     {
+        finishedPiece = null;
         ActivePlayerPiece = piece;
         selectionManager.ActivatePiece(piece);
 
-        if (piece.HasReachableTiles)
+        // A piece with nowhere to move still gets its turn if it has a spell
+        // it can cast.
+        if (piece.HasReachableTiles || HasCastableSpell(piece))
         {
             // Done once it's moved - its HasBeenActivated stays on until the
-            // round ends - or passed, or gone.
-            while (IsInPlay((MonoBehaviour)piece) && !piece.HasBeenActivated)
+            // round ends - or cast a spell, passed, or gone.
+            while (IsInPlay((MonoBehaviour)piece) && !piece.HasBeenActivated && finishedPiece != piece)
             {
-                if (!piece.IsMoving && !PawnSummonController.IsPlacing && WasPassPressed())
+                if (!piece.IsMoving && !PawnSummonController.IsPlacing && !PieceSpellcaster.IsCasting && WasPassPressed())
                 {
                     break;
                 }
@@ -258,12 +313,18 @@ public class InitiativeTurnManager : MonoBehaviour
         }
     }
 
+    private static bool HasCastableSpell(ISelectablePiece piece)
+    {
+        return ((MonoBehaviour)piece).TryGetComponent(out PieceSpellcaster caster) && caster.HasCastableSpell;
+    }
+
     // Lets anything still playing out - an enemy's move, a piece sliding
-    // back from an attack, a teleport's camera glide, a summon being placed,
-    // a scene transition - finish before the next turn starts.
+    // back from an attack, a spell in the air, a teleport's camera glide, a
+    // summon being placed, a scene transition - finish before the next turn
+    // starts.
     private static IEnumerator WaitUntilSettled()
     {
-        while (TurnManager.IsEnemyTurn || BoardPieces.AnyPlayerPieceMoving() || ArsenalTeleporter.IsTeleporting || PawnSummonController.IsPlacing || ScreenWipe.IsBusy)
+        while (TurnManager.IsEnemyTurn || BoardPieces.AnyPlayerPieceMoving() || PieceSpellcaster.IsCasting || ArsenalTeleporter.IsTeleporting || PawnSummonController.IsPlacing || ScreenWipe.IsBusy)
         {
             yield return null;
         }
@@ -357,7 +418,7 @@ public class InitiativeTurnManager : MonoBehaviour
 
     // Still on the board: not destroyed, switched off (how player pieces
     // are taken out when they die) or out of HP.
-    private static bool IsInPlay(MonoBehaviour piece)
+    public static bool IsInPlay(MonoBehaviour piece)
     {
         if (piece == null || !piece.isActiveAndEnabled)
         {

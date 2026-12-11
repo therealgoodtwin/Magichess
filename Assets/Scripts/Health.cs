@@ -63,6 +63,18 @@ public class Health : MonoBehaviour
         }
     }
 
+    // Gives HP back, up to the maximum. Something already dead stays dead.
+    public void Heal(int amount)
+    {
+        if (amount <= 0 || CurrentHP <= 0 || CurrentHP >= maxHP)
+        {
+            return;
+        }
+
+        CurrentHP = Mathf.Min(maxHP, CurrentHP + amount);
+        OnHealthChanged?.Invoke(CurrentHP, maxHP);
+    }
+
     // An unconditional, amount-independent death - e.g. contact damage that
     // always kills outright rather than chipping off a fixed HP amount.
     public void Kill()

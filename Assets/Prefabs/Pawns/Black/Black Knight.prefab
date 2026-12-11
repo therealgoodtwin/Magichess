@@ -808,8 +808,8 @@ MonoBehaviour:
   moveSpeed: 12
   hp: 2
   damage: 1
-  attackContactDistance: 1
-  initiative: 3
+  attackContactDistance: 2.7
+  initiative: 5
   threatResponse: 1
   fireEffectRoots:
   - {fileID: 3706787709737227053}

@@ -1,0 +1,4 @@
+{
+    "dotnet.defaultSolution": "Magichess.sln",
+    "dotnet.preferCSharpExtension": true
+}

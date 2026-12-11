@@ -1080,15 +1080,7 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
         if (pendingTarget != null && pendingTarget is MonoBehaviour targetBehaviour &&
             Vector3.Distance(transform.position, targetBehaviour.transform.position) <= attackContactDistance)
         {
-            ISelectablePiece target = pendingTarget;
-            pendingTarget = null;
-
-            // Killed: the tile's free, so this pawn carries on onto it. Not
-            // killed: it slides back to where it came from.
-            if (!target.TakeHit(damage, transform.position))
-            {
-                BounceBack();
-            }
+            HitPendingTarget();
         }
 
         // Only X/Z are interpolated here - Y is owned entirely by
@@ -1109,10 +1101,43 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
             return;
         }
 
+        // Got all the way there without ever coming within contact distance
+        // - the two models' pivots can sit further apart than that even on
+        // the same tile, and a fast pawn can cover the gap in one frame. The
+        // hit still lands now; if it doesn't kill, the slide back begins.
+        if (pendingTarget != null)
+        {
+            HitPendingTarget();
+
+            if (position.x != slideTarget.x || position.z != slideTarget.z)
+            {
+                return;
+            }
+        }
+
         isSliding = false;
         EndMove();
         Unlight(currentTile);
         PlanNextMove();
+    }
+
+    // Deals this move's damage, once. Killed: the tile's free, so this pawn
+    // carries on onto it. Not killed: it slides back to where it came from.
+    private void HitPendingTarget()
+    {
+        ISelectablePiece target = pendingTarget;
+        pendingTarget = null;
+
+        // Gone already (something else killed it mid-slide).
+        if (target is MonoBehaviour behaviour && !InitiativeTurnManager.IsInPlay(behaviour))
+        {
+            return;
+        }
+
+        if (!target.TakeHit(damage, transform.position))
+        {
+            BounceBack();
+        }
     }
 
     // Turns this move around after a hit that didn't kill: back to the tile

@@ -449,8 +449,8 @@ MonoBehaviour:
   moveSpeed: 125
   hp: 3
   damage: 2
-  attackContactDistance: 1.5
-  initiative: 1
+  attackContactDistance: 2.7
+  initiative: 3
   threatResponse: 3
   fireEffectRoots:
   - {fileID: 1184753386600177215}

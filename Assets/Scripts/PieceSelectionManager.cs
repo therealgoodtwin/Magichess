@@ -34,6 +34,12 @@ public class PieceSelectionManager : MonoBehaviour
             return;
         }
 
+        // While a spell is being aimed or cast, clicks are the spell's.
+        if (PieceSpellcaster.IsBusy)
+        {
+            return;
+        }
+
         // Under initiative turns nothing is clickable while no player piece
         // has the turn (an enemy pawn is moving, or between turns).
         if (InitiativeTurnManager.IsRunning && InitiativeTurnManager.ActivePlayerPiece == null)
