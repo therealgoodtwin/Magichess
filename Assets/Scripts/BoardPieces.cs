@@ -192,6 +192,67 @@ public static class BoardPieces
         return null;
     }
 
+    // Where a piece that attacked target from origin ends up when the attack
+    // doesn't kill. From 1 tile away it goes back to origin. From further off
+    // it stops on the tile next to target: along its line of attack for a
+    // rook or bishop, and for a knight the free tile straight beside target
+    // that's nearest to where it jumped from. Back to origin if none is free.
+    public static Tile FindRetreatTile(Tile origin, Tile target)
+    {
+        if (TileGrid.GetDistance(origin, target) <= 1 ||
+            !TileGrid.TryGetCoord(origin, out Vector2Int originCoord) ||
+            !TileGrid.TryGetCoord(target, out Vector2Int targetCoord))
+        {
+            return origin;
+        }
+
+        Vector2Int delta = originCoord - targetCoord;
+
+        if (delta.x == 0 || delta.y == 0 || Mathf.Abs(delta.x) == Mathf.Abs(delta.y))
+        {
+            Vector2Int step = new(System.Math.Sign(delta.x), System.Math.Sign(delta.y));
+            Tile before = TileGrid.GetTileAt(targetCoord + step);
+            return IsFree(before) ? before : origin;
+        }
+
+        Tile best = origin;
+        int bestToTarget = int.MaxValue;
+        int bestToOrigin = int.MaxValue;
+
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                Vector2Int coord = targetCoord + new Vector2Int(x, y);
+                Tile tile = TileGrid.GetTileAt(coord);
+
+                if (coord == targetCoord || !IsFree(tile))
+                {
+                    continue;
+                }
+
+                int toTarget = x * x + y * y;
+                int toOrigin = (originCoord - coord).sqrMagnitude;
+
+                if (toTarget < bestToTarget || (toTarget == bestToTarget && toOrigin < bestToOrigin))
+                {
+                    best = tile;
+                    bestToTarget = toTarget;
+                    bestToOrigin = toOrigin;
+                }
+            }
+        }
+
+        return best;
+    }
+
+    // Whether a piece could be stood on the tile: on the board, not sunk, and
+    // nothing from either side on it.
+    private static bool IsFree(Tile tile)
+    {
+        return tile != null && !tile.IsSunk && !IsPlayerPieceOn(tile) && !IsEnemyOn(tile);
+    }
+
     // Whether any of the player's pieces is still sliding - e.g. back from
     // an attack that didn't kill.
     public static bool AnyPlayerPieceMoving()

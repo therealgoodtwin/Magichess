@@ -64,6 +64,20 @@ public class NormalWinCondition : MonoBehaviour
             king.Deselect();
         }
 
+        if (locked)
+        {
+            // Stop every flashing tile, whichever piece (or leftover) caused it.
+            foreach (Tile tile in Tile.All)
+            {
+                if (tile != null)
+                {
+                    tile.SetHighlighted(false);
+                    tile.SetDeployHighlighted(false);
+                    tile.SetEnemyDestinationHighlighted(false);
+                }
+            }
+        }
+
         PieceSelectionManager selectionManager = FindFirstObjectByType<PieceSelectionManager>();
 
         if (selectionManager != null)

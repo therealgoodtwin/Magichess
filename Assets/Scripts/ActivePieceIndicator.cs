@@ -40,7 +40,9 @@ public class ActivePieceIndicator : MonoBehaviour
 
         ISelectablePiece piece = InitiativeTurnManager.ActivePlayerPiece;
 
-        bool canMove = piece != null &&
+        // Battle won: controls are locked, so no "current piece" marker.
+        bool canMove = !NormalWinCondition.IsWon &&
+            piece != null &&
             piece.CurrentTile != null &&
             !piece.IsMoving &&
             !piece.HasBeenActivated &&

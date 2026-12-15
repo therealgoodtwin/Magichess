@@ -272,7 +272,7 @@ public class KnightController : MonoBehaviour, ISelectablePiece, IDeployablePiec
             return;
         }
 
-        currentTile = previousTile;
+        currentTile = BoardPieces.FindRetreatTile(previousTile, currentTile);
         slideTarget = transform.position;
         slideTarget.x = currentTile.transform.position.x + tileOffset.x;
         slideTarget.z = currentTile.transform.position.z + tileOffset.z;

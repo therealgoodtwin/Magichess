@@ -70,7 +70,8 @@ public class PawnCase : MonoBehaviour
     {
         PawnHolder.Fill(holders);
 
-        if (!BattleSetup.IsActive)
+        // A Healing Shrine keeps the pieces in the case instead.
+        if (!BattleSetup.IsActive && FindFirstObjectByType<HealingShrine>() == null)
         {
             Debug.LogWarning($"PawnCase: '{name}' has taken its pieces off the board, but the scene has no Battle Setup to deploy them again.", this);
         }

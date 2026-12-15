@@ -23,7 +23,8 @@ using UnityEngine;
 /// Attacks work the same both ways, and go by HP. When this pawn's move
 /// takes it onto one of the player's pieces (the King included), it deals
 /// its Damage the moment it touches it: if that kills the piece, this pawn
-/// carries on onto the tile; if not, it slides back to where it came from.
+/// carries on onto the tile; if not, it slides back to where it came from,
+/// or stops next to the piece if it attacked from more than 1 tile away.
 /// When one of the player's pieces moves onto this pawn, it deals its own
 /// Capture Damage: if this pawn survives, that piece slides back instead.
 ///
@@ -1141,7 +1142,8 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
     }
 
     // Turns this move around after a hit that didn't kill: back to the tile
-    // it came from, where the move then ends as usual.
+    // it came from, or next to its target if it attacked from further off
+    // (see BoardPieces.FindRetreatTile), where the move then ends as usual.
     private void BounceBack()
     {
         if (previousTile == null)
@@ -1150,7 +1152,7 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
         }
 
         Unlight(currentTile);
-        currentTile = previousTile;
+        currentTile = BoardPieces.FindRetreatTile(previousTile, currentTile);
         SetSlideTarget(currentTile);
     }
 

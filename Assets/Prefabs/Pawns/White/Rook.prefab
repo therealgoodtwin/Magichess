@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 7461238590123456784}
   - component: {fileID: 7461238590123456785}
   - component: {fileID: 3007832701109757076}
+  - component: {fileID: 5201166812919391188}
   m_Layer: 0
   m_Name: Rook
   m_TagString: Untagged
@@ -456,6 +457,28 @@ MonoBehaviour:
   skr: {fileID: 0}
   rest: {fileID: 0}
   sound: {fileID: 0}
+--- !u!114 &5201166812919391188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532899907224236460}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baaa71a1fe5e43f48a811dbe9f6cd0bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PieceSpellcaster
+  spellSlots: 2
+  spells:
+  - {fileID: 0}
+  - {fileID: 0}
+  castingEndsTurn: 1
+  arrowPrefab: {fileID: 0}
+  arrowColor: {r: 1, g: 0.8, b: 0.15, a: 1}
+  arrowGap: 0.6
+  arrowSize: 1
+  arrowSpinSpeed: 90
 --- !u!1001 &686583589329213572
 PrefabInstance:
   m_ObjectHideFlags: 0

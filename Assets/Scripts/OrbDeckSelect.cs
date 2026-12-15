@@ -116,6 +116,9 @@ public class OrbDeckSelect : MonoBehaviour
     private bool isGliding;
     private bool hasBegun;
 
+    // Whether the King was beside the base when he last stood still.
+    private bool isKingBeside;
+
     private Vector3 normalScale;
     private float pulseTime;
     private Collider orbCollider;
@@ -273,8 +276,19 @@ public class OrbDeckSelect : MonoBehaviour
             return;
         }
 
-        bool isClickable = view != View.Board || IsKingBesideBase();
-        Pulse(isClickable);
+        // Only looked at while the King stands still, so stepping from one tile
+        // beside the base to another doesn't restart the pulse.
+        bool isKingMoving = PlayerController.All.Count > 0 && PlayerController.All[0].IsMoving;
+
+        if (!isKingMoving)
+        {
+            isKingBeside = IsKingBesideBase();
+        }
+
+        Pulse(view != View.Board || isKingBeside);
+
+        // Not mid-step, though: the King would finish it with controls locked.
+        bool isClickable = view != View.Board || (isKingBeside && !isKingMoving);
 
         if (isGliding || ScreenWipe.IsBusy)
         {
@@ -390,7 +404,7 @@ public class OrbDeckSelect : MonoBehaviour
 
         PlayerController current = PlayerController.All[0];
 
-        if (current.IsMoving || current.CurrentTile == null ||
+        if (current.CurrentTile == null ||
             !current.CurrentTile.TryGetComponent(out Renderer tileRenderer))
         {
             return false;

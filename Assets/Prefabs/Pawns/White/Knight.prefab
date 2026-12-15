@@ -373,6 +373,7 @@ GameObject:
   - component: {fileID: 8135791357913579133}
   - component: {fileID: 8135791357913579134}
   - component: {fileID: 8135791357913579135}
+  - component: {fileID: -7305376587909793382}
   m_Layer: 0
   m_Name: Knight
   m_TagString: Untagged
@@ -816,6 +817,28 @@ MonoBehaviour:
   - {fileID: 5600497080584207777}
   explosionForce: 8
   explosionUpwardForce: 3
+--- !u!114 &-7305376587909793382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2849357648071913667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baaa71a1fe5e43f48a811dbe9f6cd0bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PieceSpellcaster
+  spellSlots: 2
+  spells:
+  - {fileID: 0}
+  - {fileID: 0}
+  castingEndsTurn: 1
+  arrowPrefab: {fileID: 0}
+  arrowColor: {r: 1, g: 0.8, b: 0.15, a: 1}
+  arrowGap: 0.6
+  arrowSize: 1
+  arrowSpinSpeed: 90
 --- !u!1 &4557897059339103427
 GameObject:
   m_ObjectHideFlags: 0

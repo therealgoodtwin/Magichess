@@ -137,7 +137,8 @@ public class Tile : MonoBehaviour
 
     public void SetHighlighted(bool highlighted)
     {
-        if (highlighted && IsSunk)
+        // Once the battle is won nothing is left to move: no new flashing.
+        if (highlighted && (IsSunk || NormalWinCondition.IsWon))
         {
             return;
         }

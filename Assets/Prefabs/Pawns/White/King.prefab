@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 8719582672105528986}
   - component: {fileID: -6172304388670058202}
   - component: {fileID: 5233089553931399801}
+  - component: {fileID: -3906527219886971004}
   m_Layer: 0
   m_Name: King
   m_TagString: Untagged
@@ -107,6 +108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 8
+  hp: 5
   captureDamage: 5
   initiative: 2
   explosionForce: 10
@@ -337,3 +339,26 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300000, guid: 4568680678a9d1b45a3dc07011a7c92b, type: 2}
+--- !u!114 &-3906527219886971004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7389404689613759156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baaa71a1fe5e43f48a811dbe9f6cd0bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PieceSpellcaster
+  spellSlots: 3
+  spells:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  castingEndsTurn: 1
+  arrowPrefab: {fileID: 0}
+  arrowColor: {r: 1, g: 0.8, b: 0.15, a: 1}
+  arrowGap: 0.6
+  arrowSize: 1
+  arrowSpinSpeed: 90

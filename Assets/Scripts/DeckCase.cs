@@ -595,14 +595,17 @@ public class DeckCase : MonoBehaviour
     // A copy of a prefab's meshes and materials, with none of what makes it a
     // piece: instantiating the prefab itself would add it to the game's piece
     // lists.
-    private static GameObject BuildDisplayPiece(GameObject prefab)
+    public static GameObject BuildDisplayPiece(GameObject prefab)
     {
         GameObject display = new GameObject($"{prefab.name} (Display)");
         display.transform.SetPositionAndRotation(prefab.transform.position, prefab.transform.rotation);
 
-        foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>())
+        // Inactive ones included, since RunDeck's copies of backup pieces are
+        // switched off as a whole.
+        foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>(true))
         {
-            if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer source) || !source.enabled)
+            if (filter.sharedMesh == null || !filter.TryGetComponent(out MeshRenderer source) || !source.enabled ||
+                !IsShownWithin(filter.transform, prefab.transform))
             {
                 continue;
             }
@@ -620,6 +623,21 @@ public class DeckCase : MonoBehaviour
         }
 
         return display;
+    }
+
+    // Whether nothing between a part and its piece is switched off. The piece
+    // itself may be.
+    private static bool IsShownWithin(Transform part, Transform root)
+    {
+        for (Transform current = part; current != null && current != root; current = current.parent)
+        {
+            if (!current.gameObject.activeSelf)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     // Not parented to the case, whose scale would stretch the letters.

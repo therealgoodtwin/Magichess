@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// A battle's setup phase. Put this on one object in a battle scene (the
@@ -20,6 +21,9 @@ using UnityEngine.Rendering;
 ///
 /// Then the battle begins: an Initiative Turn Manager starts its first
 /// round, or, in a scene without one, the usual End Turn play starts.
+///
+/// In a run started from the Main Menu, the player's case holds the chosen
+/// deck (see RunDeck) instead of the pieces placed in the scene.
 /// </summary>
 // After every Pawn Case has filled its holders (and so after every piece's
 // own Start).
@@ -87,6 +91,85 @@ public class BattleSetup : MonoBehaviour
         if (enabled)
         {
             active = this;
+            BringRunDeck();
+        }
+    }
+
+    // In a run, the player's pieces are the deck's (see RunDeck): the ones
+    // placed in the scene are removed and the deck's are made in their place,
+    // for the Pawn Case to take in. A battle scene played on its own, with no
+    // deck chosen, keeps the pieces it has.
+    private void BringRunDeck()
+    {
+        if (RunDeck.Pieces.Count == 0)
+        {
+            return;
+        }
+
+        RemovePlacedPieces<WhitePawnController>();
+        RemovePlacedPieces<RookController>();
+        RemovePlacedPieces<KnightController>();
+        RemovePlacedPieces<BishopController>();
+
+        List<PawnHolder> holders = new();
+
+        foreach (PawnHolder holder in FindObjectsByType<PawnHolder>(FindObjectsSortMode.None))
+        {
+            if (!holder.IsDuplicate && holder.Side == PawnCase.Side.Player)
+            {
+                holders.Add(holder);
+            }
+        }
+
+        holders.Sort(PawnHolder.CompareOrder);
+
+        if (RunDeck.Pieces.Count > holders.Count)
+        {
+            Debug.LogWarning($"BattleSetup: the deck has {RunDeck.Pieces.Count} pieces but the player's case only has {holders.Count} holders - the extra ones are left out.", this);
+        }
+
+        // Pieces that have used up their lives are skipped, and don't take
+        // a holder.
+        int nextHolder = 0;
+
+        for (int i = 0; i < RunDeck.Pieces.Count && nextHolder < holders.Count; i++)
+        {
+            GameObject source = RunDeck.Pieces[i];
+
+            if (source == null || !RunDeck.IsAlive(i))
+            {
+                continue;
+            }
+
+            GameObject piece = Instantiate(source);
+            piece.name = source.name;
+            SceneManager.MoveGameObjectToScene(piece, gameObject.scene);
+            PiecePivotUtility.StandOn(piece.transform, holders[nextHolder++].StandingPoint);
+
+            // So being destroyed here costs this piece a life.
+            if (piece.TryGetComponent(out Health pieceHealth) && Health.StartingLives(piece) >= 0)
+            {
+                pieceHealth.DeckIndex = i;
+            }
+
+            // RunDeck's copies of backup pieces are switched off.
+            piece.SetActive(true);
+        }
+    }
+
+    private void RemovePlacedPieces<T>() where T : MonoBehaviour
+    {
+        foreach (T piece in FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            // Not RunDeck's copies, which are kept outside the scene.
+            if (piece.gameObject.scene != gameObject.scene)
+            {
+                continue;
+            }
+
+            // Off at once, so nothing counts it before it's actually destroyed.
+            piece.gameObject.SetActive(false);
+            Destroy(piece.gameObject);
         }
     }
 

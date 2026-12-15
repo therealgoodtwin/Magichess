@@ -14,6 +14,41 @@ public class Health : MonoBehaviour
     [Tooltip("The most HP this can have. On a piece, the HP field on its controller sets this instead.")]
     [SerializeField] private int maxHP = 1;
 
+    [Tooltip("White pieces only (not the King): how many times this piece can be destroyed in battles over the whole run before it's gone for good. Unlike HP, this isn't refreshed between scenes - see RunDeck.")]
+    [SerializeField, Min(1)] private int lives = 3;
+
+    // Where this piece sits in RunDeck, set when a battle brings it in. -1
+    // for anything that isn't one of the run's White pieces.
+    public int DeckIndex { get; set; } = -1;
+
+    // Lives a piece starts the run with, or -1 if it doesn't use them
+    // (anything but a White Pawn, Rook, Knight or Bishop).
+    public static int StartingLives(GameObject piece)
+    {
+        if (piece == null || !piece.TryGetComponent(out Health own) || !IsWhitePiece(piece))
+        {
+            return -1;
+        }
+
+        return own.lives;
+    }
+
+    private static bool IsWhitePiece(GameObject piece) =>
+        piece.TryGetComponent(out WhitePawnController _) ||
+        piece.TryGetComponent(out RookController _) ||
+        piece.TryGetComponent(out KnightController _) ||
+        piece.TryGetComponent(out BishopController _);
+
+    // A White piece destroyed in a battle costs one life, once per battle.
+    private void LoseRunLife()
+    {
+        if (DeckIndex >= 0)
+        {
+            RunDeck.LoseLife(DeckIndex);
+            DeckIndex = -1;
+        }
+    }
+
     // (currentHP, maxHP)
     public event Action<int, int> OnHealthChanged;
     public event Action OnDeath;
@@ -59,6 +94,7 @@ public class Health : MonoBehaviour
 
         if (CurrentHP == 0)
         {
+            LoseRunLife();
             OnDeath?.Invoke();
         }
     }
@@ -86,6 +122,7 @@ public class Health : MonoBehaviour
 
         CurrentHP = 0;
         OnHealthChanged?.Invoke(CurrentHP, maxHP);
+        LoseRunLife();
         OnDeath?.Invoke();
     }
 }
