@@ -14,15 +14,16 @@ public class Health : MonoBehaviour
     [Tooltip("The most HP this can have. On a piece, the HP field on its controller sets this instead.")]
     [SerializeField] private int maxHP = 1;
 
-    [Tooltip("White pieces only (not the King): how many times this piece can be destroyed in battles over the whole run before it's gone for good. Unlike HP, this isn't refreshed between scenes - see RunDeck.")]
-    [SerializeField, Min(1)] private int lives = 3;
+    [Tooltip("White pieces only (not the King): how many times this piece can be destroyed in battles over the whole run before it's gone for good. 0 means infinite lives. Unlike HP, this isn't refreshed between scenes - see RunDeck.")]
+    [SerializeField, Min(0)] private int lives = 3;
 
     // Where this piece sits in RunDeck, set when a battle brings it in. -1
     // for anything that isn't one of the run's White pieces.
     public int DeckIndex { get; set; } = -1;
 
     // Lives a piece starts the run with, or -1 if it doesn't use them
-    // (anything but a White Pawn, Rook, Knight or Bishop).
+    // (anything but a White Pawn, Rook, Knight or Bishop, or one whose lives
+    // are set to 0, meaning infinite).
     public static int StartingLives(GameObject piece)
     {
         if (piece == null || !piece.TryGetComponent(out Health own) || !IsWhitePiece(piece))
@@ -30,7 +31,7 @@ public class Health : MonoBehaviour
             return -1;
         }
 
-        return own.lives;
+        return own.lives > 0 ? own.lives : -1;
     }
 
     private static bool IsWhitePiece(GameObject piece) =>

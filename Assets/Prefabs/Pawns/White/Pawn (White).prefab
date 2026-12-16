@@ -302,6 +302,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startingHP: 1
   maxHP: 1
+  lives: 0
 --- !u!64 &6981995237118854965
 MeshCollider:
   m_ObjectHideFlags: 0
