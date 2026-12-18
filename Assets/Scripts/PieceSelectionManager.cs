@@ -34,6 +34,12 @@ public class PieceSelectionManager : MonoBehaviour
             return;
         }
 
+        // A shop is placing a purchase, or has just taken this click.
+        if (ShopTile.IsPlacing || ShopTile.ConsumedClickThisFrame || SpellPlacement.IsActive || SpellPlacement.ConsumedClickThisFrame || DebugConsole.IsOpen)
+        {
+            return;
+        }
+
         // While a spell is being aimed or cast, clicks are the spell's.
         if (PieceSpellcaster.IsBusy)
         {

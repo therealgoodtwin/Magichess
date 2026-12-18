@@ -152,6 +152,8 @@ public class BattleSetup : MonoBehaviour
                 pieceHealth.DeckIndex = i;
             }
 
+            RunDeck.ApplySpells(i, piece);
+
             // RunDeck's copies of backup pieces are switched off.
             piece.SetActive(true);
         }

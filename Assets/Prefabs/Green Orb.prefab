@@ -110,7 +110,7 @@ GameObject:
   - component: {fileID: 92500674139756869}
   - component: {fileID: 5043656296346977652}
   m_Layer: 6
-  m_Name: Blue Orb
+  m_Name: Green Orb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

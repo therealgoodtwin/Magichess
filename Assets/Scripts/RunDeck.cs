@@ -20,6 +20,10 @@ public static class RunDeck
     // What each piece started with, in step with lives.
     private static readonly List<int> maxLives = new();
 
+    // Spells given to each piece during the run (shops, the Spell Inventory),
+    // in step with pieces. They're on top of any the piece's prefab already has.
+    private static readonly List<List<Spell>> givenSpells = new();
+
     public static string DeckName { get; private set; }
 
     // False once a piece has used up its lives: it's gone from the deck.
@@ -55,6 +59,66 @@ public static class RunDeck
         return true;
     }
 
+    // How many more spells a piece could be given: the slots its prefab's
+    // Piece Spellcaster has, less the spells it already starts with and any
+    // given since. 0 for a piece that can't cast, or isn't in the deck.
+    public static int FreeSpellSlots(int index)
+    {
+        if (index < 0 || index >= pieces.Count || index >= givenSpells.Count || pieces[index] == null ||
+            !pieces[index].TryGetComponent(out PieceSpellcaster caster))
+        {
+            return 0;
+        }
+
+        return Mathf.Max(0, caster.SlotCount - caster.SpellCount - givenSpells[index].Count);
+    }
+
+    // Gives a piece a spell for the rest of the run. False if it has no
+    // free slot.
+    public static bool AddSpell(int index, Spell spell)
+    {
+        if (spell == null || FreeSpellSlots(index) <= 0)
+        {
+            return false;
+        }
+
+        givenSpells[index].Add(spell);
+        return true;
+    }
+
+    // Puts the spells a deck piece has been given into the Piece Spellcaster
+    // of a piece just made from it. Call it on every piece made from the
+    // deck, since each scene makes them afresh.
+    public static void ApplySpells(int index, GameObject piece)
+    {
+        if (piece == null || index < 0 || index >= givenSpells.Count || !piece.TryGetComponent(out PieceSpellcaster caster))
+        {
+            return;
+        }
+
+        foreach (Spell spell in givenSpells[index])
+        {
+            caster.TryAddSpell(spell);
+        }
+    }
+
+    // Adds a piece to the deck for the rest of the run (bought from a shop),
+    // with all its lives. Give it a prefab - it isn't in any scene.
+    public static int Add(GameObject prefab)
+    {
+        if (prefab == null)
+        {
+            return -1;
+        }
+
+        pieces.Add(prefab);
+        givenSpells.Add(new List<Spell>());
+        int startingLives = Health.StartingLives(prefab);
+        lives.Add(startingLives);
+        maxLives.Add(startingLives);
+        return pieces.Count - 1;
+    }
+
     public static void LoseLife(int index)
     {
         if (index >= 0 && index < lives.Count && lives[index] > 0)
@@ -84,6 +148,7 @@ public static class RunDeck
         keptCopies.Clear();
         lives.Clear();
         maxLives.Clear();
+        givenSpells.Clear();
         pendingRemoval.Clear();
     }
 
@@ -93,6 +158,7 @@ public static class RunDeck
         pieces.Clear();
         lives.Clear();
         maxLives.Clear();
+        givenSpells.Clear();
         pendingRemoval.Clear();
 
         foreach (GameObject copy in keptCopies)
@@ -112,6 +178,7 @@ public static class RunDeck
             int startingLives = Health.StartingLives(piece);
             lives.Add(startingLives);
             maxLives.Add(startingLives);
+            givenSpells.Add(new List<Spell>());
         }
     }
 

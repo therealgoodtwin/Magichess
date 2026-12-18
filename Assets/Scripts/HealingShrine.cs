@@ -146,6 +146,8 @@ public class HealingShrine : MonoBehaviour
             SceneManager.MoveGameObjectToScene(piece, gameObject.scene);
             PiecePivotUtility.StandOn(piece.transform, holders[nextHolder++].StandingPoint);
 
+            RunDeck.ApplySpells(i, piece);
+
             // RunDeck's copies of backup pieces are switched off.
             piece.SetActive(true);
 

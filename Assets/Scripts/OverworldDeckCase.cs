@@ -39,6 +39,40 @@ public class OverworldDeckCase : MonoBehaviour
     [Tooltip("Upward push given to the fragments of a destroyed piece.")]
     [SerializeField] private float destroyUpwardForce = 3f;
 
+    // The pieces on show, for anything that needs to point at them (see
+    // SpellPlacement). Their deck positions go with them.
+    private static List<Slot> liveSlots;
+
+    public static IEnumerable<(int deckIndex, Transform display)> ShownPieces
+    {
+        get
+        {
+            if (liveSlots == null)
+            {
+                yield break;
+            }
+
+            foreach (Slot slot in liveSlots)
+            {
+                if (slot.display != null && !slot.doomed)
+                {
+                    yield return (slot.deckIndex, slot.display.transform);
+                }
+            }
+        }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        liveSlots = null;
+    }
+
+    private void OnDestroy()
+    {
+        liveSlots = null;
+    }
+
     private void Start()
     {
         List<PawnHolder> holders = new();
@@ -127,11 +161,12 @@ public class OverworldDeckCase : MonoBehaviour
             largest = Mathf.Max(largest, SizeAlong(bounds, view.right), SizeAlong(bounds, view.up));
             Renderer holderRenderer = holders[nextHolder++].GetComponent<Renderer>();
             shown.Add((display.transform, holderRenderer));
-            slots.Add(new Slot { display = display, holder = holderRenderer, source = deck[i], doomed = doomed });
+            slots.Add(new Slot { display = display, holder = holderRenderer, source = deck[i], doomed = doomed, deckIndex = i });
         }
 
         // Shown once only.
         RunDeck.ClearPendingRemoval();
+        liveSlots = slots;
 
         if (largest <= 0f)
         {
@@ -160,6 +195,7 @@ public class OverworldDeckCase : MonoBehaviour
         public Renderer holder;
         public GameObject source;
         public bool doomed;
+        public int deckIndex;
     }
 
     // Where a piece stands to be centred on a holder: in front of the tile

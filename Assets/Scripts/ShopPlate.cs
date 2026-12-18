@@ -23,6 +23,9 @@ public class ShopPlate : MonoBehaviour
         [Tooltip("The pawn or spell prefab to showcase.")]
         public GameObject prefab;
 
+        [Tooltip("Spells only: the Spell prefab (the one with the Spell script) that a piece is given when this is bought. Prefab above is just what is shown. Leave empty for a pawn.")]
+        public Spell spell;
+
         [Tooltip("The least it can cost. The price is picked at random between this and Max Cost, both included.")]
         [UnityEngine.Serialization.FormerlySerializedAs("cost")]
         [Min(0)] public int minCost = 1;
@@ -72,6 +75,28 @@ public class ShopPlate : MonoBehaviour
     [Tooltip("Left empty, TextMeshPro's default font is used.")]
     [SerializeField] private TMP_FontAsset font;
 
+    [Tooltip("Some fonts' materials shade the letters with a fake light (Bevel), which turns white text gray. On, this switches that off for the price - on this plate only, the font itself isn't changed.")]
+    [SerializeField] private bool flatText = true;
+
+    [Header("Price Feedback (set by the Shop Tile in front of this plate)")]
+    [Tooltip("The price's colour when the player can afford it.")]
+    [SerializeField] private Color affordableColor = new Color(0.25f, 1f, 0.3f, 1f);
+
+    [Tooltip("The price's colour when the player can't afford it.")]
+    [SerializeField] private Color unaffordableColor = new Color(1f, 0.2f, 0.2f, 1f);
+
+    [Tooltip("How high the price hops while it can be afforded, in world units.")]
+    [SerializeField, Min(0f)] private float hopHeight = 0.15f;
+
+    [Tooltip("Hops per second.")]
+    [SerializeField, Min(0.1f)] private float hopsPerSecond = 2f;
+
+    [Tooltip("How far the price shakes to each side when it can't be afforded, in world units.")]
+    [SerializeField, Min(0f)] private float shakeDistance = 0.12f;
+
+    [Tooltip("Seconds the shake lasts, once.")]
+    [SerializeField, Min(0.05f)] private float shakeDuration = 0.4f;
+
     [Tooltip("Width of the currency model next to the number, in world units.")]
     [SerializeField, Min(0.01f)] private float currencySize = 0.4f;
 
@@ -87,6 +112,13 @@ public class ShopPlate : MonoBehaviour
     private Transform display;
     private Transform itemAnchor;
     private Transform price;
+
+    // Inside price: what hops and shakes, so the price itself can keep
+    // facing the camera.
+    private Transform priceContent;
+    private TextMeshPro costText;
+    private bool isHopping;
+    private float shakeLeft;
     private Vector3 restPosition;
     private float phase;
     private Camera viewCamera;
@@ -99,10 +131,7 @@ public class ShopPlate : MonoBehaviour
     // Puts the given item on the plate, replacing what's there. Null empties it.
     public void Show(Item item)
     {
-        if (display != null)
-        {
-            Destroy(display.gameObject);
-        }
+        Clear();
 
         Current = item;
         CurrentCost = 0;
@@ -143,8 +172,216 @@ public class ShopPlate : MonoBehaviour
         price.position = restPosition + Vector3.up * (height + floatHeight + priceGap);
     }
 
+    public bool HasItem => Current != null && display != null;
+
+    // Takes the item off the plate: the model, the price and all.
+    public void Clear()
+    {
+        if (display != null)
+        {
+            Destroy(display.gameObject);
+        }
+
+        display = null;
+        itemAnchor = null;
+        price = null;
+        priceContent = null;
+        costText = null;
+        isHopping = false;
+        shakeLeft = 0f;
+        Current = null;
+        CurrentCost = 0;
+    }
+
+    // The price turns green and hops: it can be afforded.
+    public void ShowAffordable()
+    {
+        SetPriceColor(affordableColor);
+        isHopping = true;
+        shakeLeft = 0f;
+    }
+
+    // The price turns red and shakes from side to side, once.
+    public void ShowUnaffordable()
+    {
+        SetPriceColor(unaffordableColor);
+        isHopping = false;
+        shakeLeft = shakeDuration;
+    }
+
+    // Back to the price's normal colour, standing still.
+    public void ResetPrice()
+    {
+        SetPriceColor(textColor);
+        isHopping = false;
+        shakeLeft = 0f;
+
+        if (priceContent != null)
+        {
+            priceContent.localPosition = Vector3.zero;
+        }
+    }
+
+    private void SetPriceColor(Color color)
+    {
+        if (costText != null)
+        {
+            costText.color = color;
+        }
+    }
+
+    // The middle of the item's model, wherever it is in its float.
+    public Vector3 ItemCenter
+    {
+        get
+        {
+            if (itemAnchor == null)
+            {
+                return transform.position;
+            }
+
+            return TryGetBounds(itemAnchor.gameObject, out Bounds bounds) ? bounds.center : itemAnchor.position;
+        }
+    }
+
+    // Whether a ray (a click) passes through the plate, the item or the price.
+    public bool IsHitBy(Ray ray)
+    {
+        if (display == null)
+        {
+            return false;
+        }
+
+        if (TryGetBounds(gameObject, out Bounds plateBounds) && plateBounds.IntersectRay(ray))
+        {
+            return true;
+        }
+
+        if (itemAnchor != null && TryGetBounds(itemAnchor.gameObject, out Bounds itemBounds) && itemBounds.IntersectRay(ray))
+        {
+            return true;
+        }
+
+        if (price == null)
+        {
+            return false;
+        }
+
+        bool found = false;
+        Bounds priceBounds = default;
+
+        foreach (Renderer part in price.GetComponentsInChildren<Renderer>())
+        {
+            // Not the orb's particle effect, which reaches well past it.
+            if (part is ParticleSystemRenderer)
+            {
+                continue;
+            }
+
+            if (found)
+            {
+                priceBounds.Encapsulate(part.bounds);
+            }
+            else
+            {
+                priceBounds = part.bounds;
+                found = true;
+            }
+        }
+
+        return found && priceBounds.IntersectRay(ray);
+    }
+
+    // A see-through copy of the item's model, for showing where it would go.
+    // Its own size, and not hovering. Destroy it when done.
+    public GameObject CreateGhost(float alpha)
+    {
+        if (Current == null || Current.prefab == null)
+        {
+            return null;
+        }
+
+        GameObject ghost = CreateModel(Current.prefab, null, 1f);
+        Shader fade = Shader.Find("Standard");
+
+        foreach (Renderer part in ghost.GetComponentsInChildren<Renderer>(true))
+        {
+            if (part is ParticleSystemRenderer)
+            {
+                part.enabled = false;
+                continue;
+            }
+
+            Material[] materials = part.materials;
+
+            for (int i = 0; i < materials.Length; i++)
+            {
+                Material source = materials[i];
+                Color tint = source != null && source.HasProperty("_Color") ? source.color : Color.white;
+                tint.a = alpha;
+
+                if (fade == null)
+                {
+                    materials[i] = new Material(source) { color = tint };
+                    continue;
+                }
+
+                Material see = new Material(fade);
+                see.SetFloat("_Mode", 3f);
+                see.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                see.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                see.SetInt("_ZWrite", 0);
+                see.DisableKeyword("_ALPHATEST_ON");
+                see.EnableKeyword("_ALPHABLEND_ON");
+                see.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                see.renderQueue = 3000;
+                see.color = tint;
+
+                if (source != null && source.HasProperty("_MainTex"))
+                {
+                    see.mainTexture = source.mainTexture;
+                }
+
+                materials[i] = see;
+            }
+
+            part.materials = materials;
+        }
+
+        return ghost;
+    }
+
+    private void UpdatePriceMotion()
+    {
+        if (priceContent == null)
+        {
+            return;
+        }
+
+        Vector3 offset = Vector3.zero;
+
+        if (isHopping)
+        {
+            offset.y = Mathf.Abs(Mathf.Sin(Time.time * Mathf.PI * hopsPerSecond)) * hopHeight;
+        }
+
+        if (shakeLeft > 0f)
+        {
+            shakeLeft = Mathf.Max(0f, shakeLeft - Time.deltaTime);
+
+            // Three swings, settling as it runs out.
+            float left = shakeLeft / shakeDuration;
+            offset.x = Mathf.Sin((1f - left) * Mathf.PI * 6f) * shakeDistance * left;
+        }
+
+        // The price faces the camera, so its own x and y are the screen's.
+        priceContent.localPosition = offset;
+    }
+
     private void Update()
     {
+        UpdatePriceMotion();
+
         if (display == null || itemAnchor == null)
         {
             return;
@@ -246,12 +483,25 @@ public class ShopPlate : MonoBehaviour
         Transform root = new GameObject("Price").transform;
         root.SetParent(display, false);
 
+        // What's shown is one step down from root, so root can keep turning
+        // to the camera while this hops and shakes.
+        Transform content = new GameObject("Content").transform;
+        content.SetParent(root, false);
+        priceContent = content;
+
         TextMeshPro text = new GameObject("Cost").AddComponent<TextMeshPro>();
-        text.transform.SetParent(root, false);
+        text.transform.SetParent(content, false);
+        costText = text;
 
         if (font != null)
         {
             text.font = font;
+        }
+
+        if (flatText)
+        {
+            // fontMaterial is this text's own copy, so the font asset is left alone.
+            text.fontMaterial.DisableKeyword("BEVEL_ON");
         }
 
         text.text = cost.ToString();
@@ -270,7 +520,7 @@ public class ShopPlate : MonoBehaviour
         float totalWidth = textWidth + currencySpacing + currencySize;
         text.transform.localPosition = Vector3.right * ((textWidth - totalWidth) * 0.5f);
 
-        GameObject currency = CreateModel(currencyPrefab, root, 1f);
+        GameObject currency = CreateModel(currencyPrefab, content, 1f);
 
         // Sized by its main mesh alone, so effects around it don't count.
         Renderer body = currency.GetComponent<Renderer>();
@@ -285,8 +535,11 @@ public class ShopPlate : MonoBehaviour
         return root;
     }
 
-    // A copy of the prefab with only its looks left.
-    private GameObject CreateModel(GameObject prefab, Transform parent, float scale)
+    private GameObject CreateModel(GameObject prefab, Transform parent, float scale) =>
+        BuildModel(prefab, parent, scale, gameObject.layer);
+
+    // A copy of the prefab with only its looks left, on the given layer.
+    public static GameObject BuildModel(GameObject prefab, Transform parent, float scale, int layer)
     {
         // Built under a switched-off object, so none of its scripts wake up
         // before they're removed.
@@ -305,7 +558,7 @@ public class ShopPlate : MonoBehaviour
         foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
         {
             // Some prefabs are on a layer only a UI camera draws.
-            part.gameObject.layer = gameObject.layer;
+            part.gameObject.layer = layer;
         }
 
         model.transform.SetParent(parent, false);
@@ -328,7 +581,9 @@ public class ShopPlate : MonoBehaviour
 
             foreach (T component in root.GetComponentsInChildren<T>(true))
             {
-                if (component == null || IsRequiredByAnother(component))
+                // ProBuilder shapes own their meshes: removing the component
+                // deletes the mesh with it, leaving the model invisible.
+                if (component == null || IsProBuilder(component) || IsRequiredByAnother(component))
                 {
                     continue;
                 }
@@ -337,6 +592,12 @@ public class ShopPlate : MonoBehaviour
                 removedAny = true;
             }
         }
+    }
+
+    private static bool IsProBuilder(Component component)
+    {
+        string ns = component.GetType().Namespace;
+        return ns != null && ns.StartsWith("UnityEngine.ProBuilder");
     }
 
     private static bool IsRequiredByAnother(Component component)
@@ -366,7 +627,7 @@ public class ShopPlate : MonoBehaviour
         required != null && required.IsAssignableFrom(type);
 
     // The space the object's meshes take up. Particles and the like are left out.
-    private static bool TryGetBounds(GameObject root, out Bounds bounds)
+    public static bool TryGetBounds(GameObject root, out Bounds bounds)
     {
         bounds = default;
         bool found = false;

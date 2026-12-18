@@ -75,6 +75,51 @@ public class PieceSpellcaster : MonoBehaviour
     private readonly List<SpellPiece> targets = new();
     private readonly List<SpellTargetArrow> arrows = new();
 
+    // How many spells this piece can carry, and how many of those slots have
+    // one in them.
+    public int SlotCount => spells != null ? spells.Length : 0;
+
+    public int SpellCount
+    {
+        get
+        {
+            int count = 0;
+
+            if (spells != null)
+            {
+                foreach (Spell spell in spells)
+                {
+                    if (spell != null)
+                    {
+                        count++;
+                    }
+                }
+            }
+
+            return count;
+        }
+    }
+
+    // Puts a spell in the first empty slot. False if every slot is taken.
+    public bool TryAddSpell(Spell spell)
+    {
+        if (spell == null || spells == null)
+        {
+            return false;
+        }
+
+        for (int slot = 0; slot < spells.Length; slot++)
+        {
+            if (spells[slot] == null)
+            {
+                spells[slot] = spell;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // Whether this piece has any spell it could cast right now.
     public bool HasCastableSpell
     {
