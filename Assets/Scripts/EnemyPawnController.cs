@@ -58,6 +58,13 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
     [Tooltip("The lowest Threat one of the player's pieces needs for this pawn to go after it instead of the King, while this pawn is within that piece's Threat Range. A piece this pawn can take with its very next move is taken whatever its Threat.")]
     [SerializeField, Min(0)] private int threatResponse = 1;
 
+    [Header("Reward")]
+    [Tooltip("Green Orbs destroying this piece adds to the battle's base reward, before the survivor and speed multipliers (see WinOrbReward).")]
+    [SerializeField, Min(0)] protected int orbValue = 1;
+
+    /// <summary>Raised as an enemy piece is destroyed, with its Orb Value.</summary>
+    public static event System.Action<int> Died;
+
     [Header("Fire Warning")]
     [Tooltip("Roots of the fire effects nested under this piece (e.g. Purple-FireWood) - some models have more than one. Lit while this piece still has its turn to come, and always pointed at the King.")]
     [SerializeField] private Transform[] fireEffectRoots = new Transform[0];
@@ -1193,6 +1200,8 @@ public class EnemyPawnController : MonoBehaviour, ISerializationCallbackReceiver
 
     private void HandleDeath()
     {
+        Died?.Invoke(orbValue);
+
         // Killed while out of sight in Grass: back into view first,
         // so it breaks apart like any other pawn.
         UpdateHiding();

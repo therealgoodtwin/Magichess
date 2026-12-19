@@ -15,6 +15,12 @@ public class EnemyRookController : EnemyPawnController
     [Tooltip("Furthest this rook may travel in one move, in tiles.")]
     [SerializeField] private int maxRange = 7;
 
+    // The default Orb Value; the Inspector's overrides it.
+    public EnemyRookController()
+    {
+        orbValue = 3;
+    }
+
     protected override Tile ChooseMove(Tile target)
     {
         return ChooseAlongShortestRoute(target, GetMovesFrom);

@@ -17,6 +17,11 @@ public class Health : MonoBehaviour
     [Tooltip("White pieces only (not the King): how many times this piece can be destroyed in battles over the whole run before it's gone for good. 0 means infinite lives. Unlike HP, this isn't refreshed between scenes - see RunDeck.")]
     [SerializeField, Min(0)] private int lives = 3;
 
+    [Tooltip("White pieces only (not the King): how much surviving a battle adds to the orb reward's multiplier. 0.1 is +10%. See WinOrbReward.")]
+    [SerializeField, Min(0f)] private float survivorBonus = 0.1f;
+
+    public float SurvivorBonus => survivorBonus;
+
     // Where this piece sits in RunDeck, set when a battle brings it in. -1
     // for anything that isn't one of the run's White pieces.
     public int DeckIndex { get; set; } = -1;
@@ -47,6 +52,29 @@ public class Health : MonoBehaviour
         {
             RunDeck.LoseLife(DeckIndex);
             DeckIndex = -1;
+        }
+    }
+
+    private void Die()
+    {
+        // A piece from a Pawn Case is rebuilt there if it has lives left.
+        // It's looked at whole before OnDeath breaks it, and at its
+        // fragments straight after.
+        int deckIndex = DeckIndex;
+        LoseRunLife();
+
+        PieceReform reform = GetComponent<PieceReform>();
+
+        if (reform != null)
+        {
+            reform.BeforeBreak(deckIndex);
+        }
+
+        OnDeath?.Invoke();
+
+        if (reform != null)
+        {
+            reform.AfterBreak();
         }
     }
 
@@ -95,8 +123,7 @@ public class Health : MonoBehaviour
 
         if (CurrentHP == 0)
         {
-            LoseRunLife();
-            OnDeath?.Invoke();
+            Die();
         }
     }
 
@@ -123,7 +150,6 @@ public class Health : MonoBehaviour
 
         CurrentHP = 0;
         OnHealthChanged?.Invoke(CurrentHP, maxHP);
-        LoseRunLife();
-        OnDeath?.Invoke();
+        Die();
     }
 }

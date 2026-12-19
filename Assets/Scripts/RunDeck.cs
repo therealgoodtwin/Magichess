@@ -119,6 +119,22 @@ public static class RunDeck
         return pieces.Count - 1;
     }
 
+    // Swaps one piece of the deck for another (a reward, with the pawn case
+    // full). The new one starts with all its lives; the old one's spells go
+    // with it.
+    public static void Replace(int index, GameObject prefab)
+    {
+        if (index < 0 || index >= pieces.Count || prefab == null)
+        {
+            return;
+        }
+
+        pieces[index] = prefab;
+        givenSpells[index] = new List<Spell>();
+        lives[index] = maxLives[index] = Health.StartingLives(prefab);
+        pendingRemoval.Remove(index);
+    }
+
     public static void LoseLife(int index)
     {
         if (index >= 0 && index < lives.Count && lives[index] > 0)

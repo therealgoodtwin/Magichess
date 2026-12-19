@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 7461238590123456781}
   - component: {fileID: 3007832701109757076}
   m_Layer: 0
-  m_Name: Elite Encounter (Pawns + Upgrades)
+  m_Name: Elite Encounter (Pawns + Spells)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

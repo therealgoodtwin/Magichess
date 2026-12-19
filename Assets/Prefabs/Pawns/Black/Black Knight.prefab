@@ -682,6 +682,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startingHP: 1
   maxHP: 1
+  lives: 3
+  survivorBonus: 0.1
 --- !u!82 &8135791357913579133
 AudioSource:
   m_ObjectHideFlags: 0
@@ -811,6 +813,7 @@ MonoBehaviour:
   attackContactDistance: 2.7
   initiative: 5
   threatResponse: 1
+  orbValue: 3
   fireEffectRoots:
   - {fileID: 3706787709737227053}
   - {fileID: 628359275920559969}

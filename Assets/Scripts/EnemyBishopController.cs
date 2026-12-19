@@ -15,6 +15,12 @@ public class EnemyBishopController : EnemyPawnController
     [Tooltip("Furthest this bishop may travel in one move, in tiles.")]
     [SerializeField] private int maxRange = 10;
 
+    // The default Orb Value; the Inspector's overrides it.
+    public EnemyBishopController()
+    {
+        orbValue = 2;
+    }
+
     protected override Tile ChooseMove(Tile target)
     {
         return ChooseAlongShortestRoute(target, GetMovesFrom);

@@ -26140,7 +26140,7 @@ MonoBehaviour:
   knights:
     prefab: {fileID: 2849357648071913667, guid: 2debcad411e528b45b100234ae26a171, type: 3}
     min: 0
-    max: 2
+    max: 1
   bishops:
     prefab: {fileID: 1082664438948423871, guid: 5b71aebc0eea1b841b4b5fb5ac91bd04, type: 3}
     min: 0
@@ -26159,11 +26159,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19587202bfe2a954689da2c1573b0c55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NormalWinCondition
-  winDelay: 6
+  winDelay: 8
   overworldScene:
-    sceneAsset: {fileID: 0}
-    sceneName: 
+    sceneAsset: {fileID: 102900000, guid: 6e611e5d071e1d24384d6fd9787f03bd, type: 3}
+    sceneName: Overworld
   orbReward: {fileID: 0}
+  rewardPause: 1
 --- !u!114 &1822076581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26177,13 +26178,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WinOrbReward
   orbPrefab: {fileID: 4753732537483349178, guid: 5f590396ef9a00d41bc02c110a399e84, type: 3}
-  minOrbs: 6
-  maxOrbs: 9
   orbScale: 1.5
   spawnOffset: {x: 0, y: 0.2, z: 0}
+  parMoves: 20
+  fastMultiplier: 1.5
+  penaltyPerExtraMove: 0.05
+  slowestMultiplier: 0.5
   target: {fileID: 401175050}
   flightDuration: 0.8
   launchInterval: 0.25
+  maxLaunchTime: 3
   arcHeight: 2
   flightEase:
     serializedVersion: 2

@@ -10,6 +10,12 @@ using System.Collections.Generic;
 /// </summary>
 public class EnemyKnightController : EnemyPawnController
 {
+    // The default Orb Value; the Inspector's overrides it.
+    public EnemyKnightController()
+    {
+        orbValue = 2;
+    }
+
     protected override Tile ChooseMove(Tile target)
     {
         return ChooseAlongShortestRoute(target, GetMovesFrom);

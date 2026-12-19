@@ -683,6 +683,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   startingHP: 1
   maxHP: 1
+  lives: 3
+  survivorBonus: 0.2
 --- !u!82 &8135791357913579133
 AudioSource:
   m_ObjectHideFlags: 0

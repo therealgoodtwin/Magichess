@@ -54,6 +54,55 @@ public class SpellInventoryCase : MonoBehaviour
 
     public int SlotCount => tiles.Count;
 
+    // For RewardPresenter.
+    // Where the base of a tile's spell rests.
+    public Vector3 RestingPoint(int slot) =>
+        TopOf(tiles[slot]) + Vector3.up * ((itemGap + floatHeight) * SizeMultiplier);
+
+    // For a case with bigger tiles than usual (one made in a battle): scales
+    // its spells and their float to match.
+    public float SizeMultiplier { get; set; } = 1f;
+    public Camera ViewCamera => viewCamera;
+    public ArrowStyle Arrow => arrow;
+    public int Layer => tiles.Count > 0 ? tiles[0].gameObject.layer : gameObject.layer;
+    public Vector3 FirstTilePosition => tiles.Count > 0 ? TopOf(tiles[0]) : transform.position;
+
+    // Every tile with a spell on it, to choose one to replace.
+    public List<SpellPlacement.Option> GetFilledSlotOptions()
+    {
+        List<SpellPlacement.Option> options = new();
+
+        foreach (KeyValuePair<SpellInventory.Entry, SpellDisplay> pair in displays)
+        {
+            Transform tile = tiles[pair.Key.slot];
+            SpellDisplay display = pair.Value;
+
+            options.Add(new SpellPlacement.Option
+            {
+                isSlot = true,
+                slotIndex = pair.Key.slot,
+                point = display.Center,
+                layer = tile.gameObject.layer,
+                hit = ray => display.IsHitBy(ray, out float distance) ? distance : BoundsHit(tile, ray)
+            });
+        }
+
+        return options;
+    }
+
+    // Throws away whatever spell is on a tile.
+    public void Discard(int slot)
+    {
+        foreach (SpellInventory.Entry entry in SpellInventory.Entries)
+        {
+            if (entry.slot == slot)
+            {
+                SpellInventory.Remove(entry);
+                return;
+            }
+        }
+    }
+
     private void Awake()
     {
         if (slots != null && slots.Length > 0)
@@ -202,15 +251,16 @@ public class SpellInventoryCase : MonoBehaviour
     private void Spawn(SpellInventory.Entry entry)
     {
         Transform tile = tiles[entry.slot];
-        Vector3 anchor = TopOf(tile) + Vector3.up * (itemGap + floatHeight);
+        Vector3 anchor = TopOf(tile) + Vector3.up * ((itemGap + floatHeight) * SizeMultiplier);
+        float scale = entry.scale * SizeMultiplier;
 
-        SpellDisplay display = SpellDisplay.Create(entry.display, anchor, entry.scale, tile.gameObject.layer, spinSpeed, floatHeight, floatDuration);
+        SpellDisplay display = SpellDisplay.Create(entry.display, anchor, scale, tile.gameObject.layer, spinSpeed, floatHeight * SizeMultiplier, floatDuration);
         displays[entry] = display;
 
         // One that's just been bought flies in from the plate.
         if (arrivingFrom.HasValue)
         {
-            display.Fly(arrivingFrom.Value, display.Center, arrivingArc, arrivingTime, entry.scale, entry.scale, null);
+            display.Fly(arrivingFrom.Value, display.Center, arrivingArc, arrivingTime, scale, scale, null);
             arrivingFrom = null;
         }
     }
@@ -257,7 +307,7 @@ public class SpellInventoryCase : MonoBehaviour
                 isSlot = true,
                 slotIndex = slot,
                 point = top,
-                ghostBase = top + Vector3.up * (itemGap + floatHeight),
+                ghostBase = top + Vector3.up * ((itemGap + floatHeight) * SizeMultiplier),
                 layer = tile.gameObject.layer,
                 hit = ray => BoundsHit(tile, ray)
             });
@@ -280,7 +330,7 @@ public class SpellInventoryCase : MonoBehaviour
 
     private void Update()
     {
-        if (viewCamera == null || SpellPlacement.IsActive || ShopTile.IsPlacing || ScreenWipe.IsBusy ||
+        if (viewCamera == null || RewardPresenter.IsActive || SpellPlacement.IsActive || ShopTile.IsPlacing || ScreenWipe.IsBusy ||
             SettingsWindowController.IsOpen || DebugConsole.IsOpen)
         {
             return;

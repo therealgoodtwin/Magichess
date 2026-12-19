@@ -162,6 +162,7 @@ public class OverworldController : MonoBehaviour
         }
 
         clearedEncounters.Add(encounter.HomePosition);
+        PendingReward.Begin(EncounterReward.Read(encounter.gameObject));
         encounter.Clear();
 
         StartCoroutine(Leave(sceneName, encounterDelay));

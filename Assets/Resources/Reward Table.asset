@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 810ca53d729a61c4796d9241adfd8e93, type: 3}
+  m_Name: Reward Table
+  m_EditorClassIdentifier: Assembly-CSharp::RewardTable
+  pawn:
+    prefab: {fileID: 3517759851940902135, guid: 3ef193a05abafba448f6c89069a00175, type: 3}
+    chance: 60
+  knight:
+    prefab: {fileID: 2849357648071913667, guid: 14326149a161bcf4b9cbc5be551e7669, type: 3}
+    chance: 25
+  bishop:
+    prefab: {fileID: 1082664438948423871, guid: 2b2e0315fd56b374fb2c6236a2b35997, type: 3}
+    chance: 7.5
+  rook:
+    prefab: {fileID: 532899907224236460, guid: fd2a97ab09ab0e34ca62b3b21e039e13, type: 3}
+    chance: 7.5
+  tiers:
+  - name: Tier 1 (Common)
+    chance: 70
+    spells:
+    - display: {fileID: 8158616008401058302, guid: 2e4b923b559062347bf9b08c79c0510b, type: 3}
+      spell: {fileID: 192815708976319444, guid: a4aa0b7eb9d3238438aedb1136c32f01, type: 3}
+  - name: Tier 2 (Rare)
+    chance: 25
+    spells: []
+  - name: Tier 3 (Legendary)
+    chance: 5
+    spells: []
+  spellScale: 1.5
+  screenPosition: {x: 0.5, y: 0.8}
+  growTime: 0.5
+  showTime: 3
+  flightTime: 0.9

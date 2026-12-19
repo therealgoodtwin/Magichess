@@ -20,6 +20,9 @@ public class NormalWinCondition : MonoBehaviour
     [Tooltip("Optional. Plays the orb reward after the win delay and waits for it to finish before leaving. Found on this object if left empty.")]
     [SerializeField] private WinOrbReward orbReward;
 
+    [Tooltip("Seconds to linger after a piece or spell reward lands in its case.")]
+    [SerializeField, Min(0f)] private float rewardPause = 1f;
+
     private bool hasSeenEnemy;
     private bool isLeaving;
 
@@ -111,6 +114,17 @@ public class NormalWinCondition : MonoBehaviour
             {
                 yield return null;
             }
+        }
+
+        // Then any piece or spell the encounter pays, still in this scene.
+        RewardType rewards = PendingReward.Types & (RewardType.Pawn | RewardType.Spell);
+
+        if (rewards != RewardType.None)
+        {
+            yield return gameObject.AddComponent<RewardPresenter>().Run(rewards);
+
+            // A moment to see it in its case.
+            yield return new WaitForSeconds(rewardPause);
         }
 
         string sceneName = overworldScene != null && overworldScene.IsSet

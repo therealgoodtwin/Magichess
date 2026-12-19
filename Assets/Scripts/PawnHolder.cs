@@ -186,6 +186,21 @@ public class PawnHolder : MonoBehaviour
         piece.LeaveBoard();
         PiecePivotUtility.StandOn(piece.transform, StandingPoint);
         Occupant = piece;
+
+        // So one of the player's pieces can be rebuilt here if it falls.
+        if (side == PawnCase.Side.Player)
+        {
+            GameObject seated = piece.transform.gameObject;
+            PieceReform reform = seated.GetComponent<PieceReform>();
+
+            if (reform == null)
+            {
+                reform = seated.AddComponent<PieceReform>();
+            }
+
+            reform.SetHome(this);
+        }
+
         return true;
     }
 

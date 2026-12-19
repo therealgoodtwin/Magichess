@@ -26,7 +26,7 @@ MonoBehaviour:
   - {fileID: 9219222813026236324, guid: a6caa8528f3d19a45b043816ab3f04df, type: 3}
   - {fileID: 7087677881071430801, guid: d3ea0f48793c93e44bc34bd29ec18fd9, type: 3}
   battleMapPaths:
-  - Assets/Scenes/Battle Maps/Elite Battles/Test scene (Elite).unity
+  - Assets/Scenes/Battle Maps/Elite Battles/Placeholder Encounter.unity
   - Assets/Scenes/Battle Maps/Normal Battles/Battle Placeholder.unity
   groups:
   - name: Shops
@@ -38,7 +38,7 @@ MonoBehaviour:
     encounters:
     - {fileID: 7087677881071430801, guid: d3ea0f48793c93e44bc34bd29ec18fd9, type: 3}
     battleMapPaths:
-    - Assets/Scenes/Battle Maps/Elite Battles/Test scene (Elite).unity
+    - Assets/Scenes/Battle Maps/Elite Battles/Placeholder Encounter.unity
     - Assets/Scenes/Battle Maps/Normal Battles/Battle Placeholder.unity
   - name: Healing
     weight: 1
@@ -51,17 +51,17 @@ MonoBehaviour:
     battleMapPaths:
     - Assets/Scenes/Overworld/Healing Encounter/Healing Shrine.unity
   - name: Elites
-    weight: 4
+    weight: 3
     minCount: 2
     hasLimit: 1
-    maxCount: 4
+    maxCount: 3
     battleMapsFolder: {fileID: 102900000, guid: bc6e6cfaee074c747b8fdeb63ece29d9, type: 3}
     encounters:
     - {fileID: 532899907224236460, guid: c9ab423b172b50f42a2d1dfc72879e4c, type: 3}
     - {fileID: 532899907224236460, guid: 5cd62f9bc4fad864783e7a5447a1dbaa, type: 3}
     - {fileID: 532899907224236460, guid: 934f5e929ce7b8544b9c8f2392ddeb77, type: 3}
     battleMapPaths:
-    - Assets/Scenes/Battle Maps/Elite Battles/Test scene (Elite).unity
+    - Assets/Scenes/Battle Maps/Elite Battles/Placeholder Encounter.unity
   - name: Normal Encounters
     weight: 10
     minCount: 5
